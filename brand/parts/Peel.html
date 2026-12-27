@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Peel</title><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/brand.js"></script><style>:root{--k:var(--night);--d:var(--dark);--m:var(--middle);--i:var(--ink);--p:var(--pale);--r:var(--line)}*{box-sizing:border-box}.s{max-width:380px;position:relative;height:350px;border:3px solid var(--k);border-radius:34px;background:var(--p);overflow:hidden;margin-bottom:16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.s:active{cursor:grabbing}.s svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.l{position:absolute;left:0;right:0;padding:13px 20px;border-bottom:2px solid var(--k);background:var(--p);font-size:15px;line-height:1.35;overflow:hidden}.l b{font-weight:650}
+.nt{position:absolute;inset:0;background:var(--k);color:var(--i)}.big{position:absolute;left:24px;bottom:20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.cd{position:absolute;left:50%;top:50%;width:226px;height:216px;margin:-116px 0 0 -113px;border:3px solid var(--k);border-radius:18px;background:var(--p);padding:18px;font-size:17px;line-height:1.35}.cd b{display:block;font-weight:650}
+.wh{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;font-weight:500;letter-spacing:-.02em;height:50px;margin-top:-25px;line-height:50px;font-variant-numeric:tabular-nums}
+</style></head><body class=pv>
+<div class="s"></div><button class="aw-button second" type="button"></button>
+<script>{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=1,buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+function tile(name,use,text,label,init){const s=document.querySelector('.s'),b=document.querySelector('button.aw-button');b.textContent=label;let p=null;const o=init(s,()=>s.clientWidth,344);b.onclick=()=>o.act(b);
+ const at=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left-3,y:e.clientY-r.top-3}};
+ s.addEventListener('touchstart',e=>e.cancelable&&p&&e.preventDefault(),{passive:false});
+ s.onpointerdown=e=>{if(e.button)return;const a=at(e);if(o.down&&o.down(a)===false)return;p={...a,x0:a.x,y0:a.y,vx:0,vy:0,t:e.timeStamp};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!p)return;const a=at(e),dt=Math.max(1,e.timeStamp-p.t)/1000;p.vx=lerp(p.vx,(a.x-p.x)/dt,.5);p.vy=lerp(p.vy,(a.y-p.y)/dt,.5);p.x=a.x;p.y=a.y;p.t=e.timeStamp;o.move(a,p)};
+ s.onpointerup=s.onpointercancel=e=>{if(!p)return;if(e.timeStamp-p.t>90)p.vx=p.vy=0;const q=p;p=null;o.up(q,Math.hypot(q.x-q.x0,q.y-q.y0)<7)};
+ let on=false,l=0;const f=t=>{if(!on)return;const dt=Math.min(.033,(t-(l||t-16))/1000);l=t;o.step(dt,t/1000);if(calm&&!p&&name!=='Frost')for(let i=0;i<60;i++)o.step(.016,t/1000+i*.016);requestAnimationFrame(f)};new IntersectionObserver(([e])=>{const w=on;on=e.isIntersecting;if(on&&!w){l=0;requestAnimationFrame(f)}}).observe(s);o.step(.001,0)}
+const svg=x=>`<svg class="o" aria-hidden="true">${x}</svg>`;
+/* spring value */
+const sp=(x,k=300,c=20)=>({x,to:x,v:0,k,c,step(dt){for(let i=0;i<3;i++){const h=dt/3;this.v+=(-this.k*(this.x-this.to)-this.c*D*this.v)*h;this.x+=this.v*h}return this.x}});
+
+tile('Peel','See the back of a note','The corner lifts like paper. Behind it: who can read it and who liked it. The round corner of the Notes logo is this corner.','Turn it over',(s,W)=>{
+ const A=238,B=250;s.innerHTML=svg(`<defs><clipPath id="pk"><polygon/></clipPath></defs><g class="pl"><rect width="${A}" height="${B}" rx="5" fill="var(--k)"/><g fill="var(--p)" font-size="17"><text x="22" y="42" font-weight="650">All can read it</text><text x="22" y="70">14 have</text><text x="22" y="112" font-weight="650">Liked by</text><text x="22" y="138">Mira, Sam, Noor</text><text x="22" y="180" font-weight="650">Written</text><text x="22" y="206">at the lake, 8:40</text></g></g><g clip-path="url(#pk)" class="pf"><rect x="1.500" y="1.500" width="${A-3}" height="${B-3}" rx="5" fill="var(--p)" stroke="var(--k)" stroke-width="3"/><g fill="currentColor" font-size="22" font-weight="500" letter-spacing="-.4"><text x="22" y="46">Walked to the</text><text x="22" y="74">lake before work.</text><text x="22" y="102">Recommended.</text></g><text x="22" y="${B-24}" font-size="16" font-weight="650" fill="currentColor">Sam</text></g><polygon class="fl" fill="var(--i)" stroke="var(--k)" stroke-width="3" stroke-linejoin="round"/>`);
+ const o=s.querySelector('.o'),K=s.querySelector('clipPath polygon'),F=s.querySelector('.fl'),gs=[...s.querySelectorAll('.pl,.pf,.fl')];let px=sp(A-26,170,19),py=sp(26,170,19),open=false,h=null;const rect=[[0,0],[A,0],[A,B],[0,B]];
+ const lim=(x,y)=>{for(let i=0;i<4;i++){let d=Math.hypot(x,y);if(d>A){x*=A/d;y*=A/d}d=Math.hypot(x-A,y-B);if(d>B){x=A+(x-A)*B/d;y=B+(y-B)*B/d}}return[x,y]},ox=()=>(W()-A)/2,oy=47;
+ const go=v=>{open=v;px.to=v?-A+14:A-26;py.to=v?34:26;buzz()};
+ return{act(b){go(!open);b.textContent=open?'Turn it back':'Turn it over'},down(a){const x=a.x-ox(),y=a.y-oy;if(!open&&(x<A*.45||x>A+30||y<-30||y>B*.6)||open&&(y<-20||y>B+20))return false;h={x,y}},move(a){h={x:a.x-ox(),y:a.y-oy}},up(p,tap){h=null;if(tap)go(!open);else go(px.x<A*.42)},
+ step(dt){if(h){const [x,y]=lim(cl(h.x,-A,A-8),cl(h.y,4,B*1.4));px.to=x;py.to=y;px.k=py.k=900;px.c=py.c=52}else{px.k=py.k=130;px.c=py.c=17}let x=px.step(dt),y=py.step(dt);const cx=A,cy=0,nx=cx-x,ny=cy-y,mx=(cx+x)/2,my=(cy+y)/2,side=([a,b])=>(a-mx)*nx+(b-my)*ny;
+  const cut=k=>{const r=[];rect.forEach((a,i)=>{const b=rect[(i+1)%4],u=side(a)*k,v=side(b)*k;if(u<=0)r.push(a);if(u*v<0){const t=u/(u-v);r.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}});return r},L=nx*nx+ny*ny,ref=a=>{const t=2*side(a)/L;return[a[0]-nx*t,a[1]-ny*t]};K.setAttribute('points',cut(1).join(' '));F.setAttribute('points',cut(-1).map(ref).join(' '));gs.forEach(g=>g.setAttribute('transform',`translate(${ox()} ${oy})`))}}});}</script>
+</body></html>

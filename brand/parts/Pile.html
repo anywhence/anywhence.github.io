@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pile</title><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/brand.js"></script><style>:root{--k:var(--night);--d:var(--dark);--m:var(--middle);--i:var(--ink);--p:var(--pale);--r:var(--line)}*{box-sizing:border-box}.s{max-width:380px;position:relative;height:350px;border:3px solid var(--k);border-radius:34px;background:var(--p);overflow:hidden;margin-bottom:16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.s:active{cursor:grabbing}.s svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.l{position:absolute;left:0;right:0;padding:13px 20px;border-bottom:2px solid var(--k);background:var(--p);font-size:15px;line-height:1.35;overflow:hidden}.l b{font-weight:650}
+.nt{position:absolute;inset:0;background:var(--k);color:var(--i)}.big{position:absolute;left:24px;bottom:20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.cd{position:absolute;left:50%;top:50%;width:226px;height:216px;margin:-116px 0 0 -113px;border:3px solid var(--k);border-radius:18px;background:var(--p);padding:18px;font-size:17px;line-height:1.35}.cd b{display:block;font-weight:650}
+.wh{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;font-weight:500;letter-spacing:-.02em;height:50px;margin-top:-25px;line-height:50px;font-variant-numeric:tabular-nums}
+</style></head><body class=pv>
+<div class="s"></div><button class="aw-button second" type="button"></button>
+<script>{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=1,buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+function tile(name,use,text,label,init){const s=document.querySelector('.s'),b=document.querySelector('button.aw-button');b.textContent=label;let p=null;const o=init(s,()=>s.clientWidth,344);b.onclick=()=>o.act(b);
+ const at=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left-3,y:e.clientY-r.top-3}};
+ s.addEventListener('touchstart',e=>e.cancelable&&p&&e.preventDefault(),{passive:false});
+ s.onpointerdown=e=>{if(e.button)return;const a=at(e);if(o.down&&o.down(a)===false)return;p={...a,x0:a.x,y0:a.y,vx:0,vy:0,t:e.timeStamp};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!p)return;const a=at(e),dt=Math.max(1,e.timeStamp-p.t)/1000;p.vx=lerp(p.vx,(a.x-p.x)/dt,.5);p.vy=lerp(p.vy,(a.y-p.y)/dt,.5);p.x=a.x;p.y=a.y;p.t=e.timeStamp;o.move(a,p)};
+ s.onpointerup=s.onpointercancel=e=>{if(!p)return;if(e.timeStamp-p.t>90)p.vx=p.vy=0;const q=p;p=null;o.up(q,Math.hypot(q.x-q.x0,q.y-q.y0)<7)};
+ let on=false,l=0;const f=t=>{if(!on)return;const dt=Math.min(.033,(t-(l||t-16))/1000);l=t;o.step(dt,t/1000);if(calm&&!p&&name!=='Frost')for(let i=0;i<60;i++)o.step(.016,t/1000+i*.016);requestAnimationFrame(f)};new IntersectionObserver(([e])=>{const w=on;on=e.isIntersecting;if(on&&!w){l=0;requestAnimationFrame(f)}}).observe(s);o.step(.001,0)}
+const svg=x=>`<svg class="o" aria-hidden="true">${x}</svg>`;
+/* spring value */
+const sp=(x,k=300,c=20)=>({x,to:x,v:0,k,c,step(dt){for(let i=0;i<3;i++){const h=dt/3;this.v+=(-this.k*(this.x-this.to)-this.c*D*this.v)*h;this.x+=this.v*h}return this.x}});
+
+tile('Pile','What is new','News falls in and piles up, so you feel how much there is. Stir it, or let it all drop out of the bottom.','Let it drop',(s,W)=>{
+ s.innerHTML=svg('<g></g>')+'<div class="big" style="top:18px;bottom:auto;pointer-events:none"></div>';const g=s.querySelector('g'),t=s.querySelector('.big');let B=[],f=null,out=0,next=0,want=16;const add=()=>B.push({x:rnd(40,W()-46),y:-30,vx:rnd(-60,60),vy:0,r:rnd(13,27)});
+ return{act(b){if(out)return;out=1;setTimeout(()=>{out=0;want=9+Math.floor(rnd(0,10))},1500)},down(a){f={...a,px:a.x,py:a.y}},move(a){f.x=a.x;f.y=a.y},up(p,tap){f=null;if(tap&&B.length<30){want++}},
+ step(dt){next-=dt;if(!out&&B.length<want&&next<0){add();next=.13}const w=W(),H=344,n=5,h=dt/n;for(let q=0;q<n;q++){B.forEach(b=>{b.vy+=1700*h;b.x+=b.vx*h;b.y+=b.vy*h;b.vx*=1-.5*h;if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.35}if(b.x>w-b.r){b.x=w-b.r;b.vx=-Math.abs(b.vx)*.35}if(!out&&b.y>H-b.r&&b.y<H+40){b.y=H-b.r;b.vy*=-.28;b.vx*=1-6*h}});
+   if(f){const fx=(f.x-f.px)/(dt||.016),fy=(f.y-f.py)/(dt||.016);B.forEach(b=>{const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=b.r+30;if(d<m){b.x+=dx/d*(m-d);b.y+=dy/d*(m-d);b.vx+=(dx/d*160+fx*.25)*h*18;b.vy+=(dy/d*160+fy*.25)*h*18}})}
+   for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r+1.5,d2=dx*dx+dy*dy;if(d2<m*m){const d=Math.sqrt(d2)||1,nx=dx/d,ny=dy/d,o=(m-d)/2,ma=a.r*a.r,mb=b.r*b.r,s=ma+mb;a.x-=nx*o*2*mb/s;a.y-=ny*o*2*mb/s;b.x+=nx*o*2*ma/s;b.y+=ny*o*2*ma/s;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const J=-(1+(rv<-90?.3:0))*rv/(1/ma+1/mb);a.vx-=J/ma*nx;a.vy-=J/ma*ny;b.vx+=J/mb*nx;b.vy+=J/mb*ny}}}}
+  if(f){f.px=f.x;f.py=f.y}B=B.filter(b=>b.y<420);g.innerHTML=B.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}"/>`).join('');const x=out||!B.length?'All seen':B.length+' new';if(t.textContent!==x)t.textContent=x}}});}</script>
+</body></html>

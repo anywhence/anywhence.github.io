@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PullOff</title><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/brand.js"></script><style>:root{--k:var(--night);--d:var(--dark);--m:var(--middle);--i:var(--ink);--p:var(--pale);--r:var(--line)}*{box-sizing:border-box}.s{max-width:380px;position:relative;height:350px;border:3px solid var(--k);border-radius:34px;background:var(--p);overflow:hidden;margin-bottom:16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.s:active{cursor:grabbing}.s svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.l{position:absolute;left:0;right:0;padding:13px 20px;border-bottom:2px solid var(--k);background:var(--p);font-size:15px;line-height:1.35;overflow:hidden}.l b{font-weight:650}
+.nt{position:absolute;inset:0;background:var(--k);color:var(--i)}.big{position:absolute;left:24px;bottom:20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.cd{position:absolute;left:50%;top:50%;width:226px;height:216px;margin:-116px 0 0 -113px;border:3px solid var(--k);border-radius:18px;background:var(--p);padding:18px;font-size:17px;line-height:1.35}.cd b{display:block;font-weight:650}
+.wh{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;font-weight:500;letter-spacing:-.02em;height:50px;margin-top:-25px;line-height:50px;font-variant-numeric:tabular-nums}
+</style></head><body class=pv>
+<div class="s"></div><button class="aw-button second" type="button"></button>
+<script>{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=1,buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+function tile(name,use,text,label,init){const s=document.querySelector('.s'),b=document.querySelector('button.aw-button');b.textContent=label;let p=null;const o=init(s,()=>s.clientWidth,344);b.onclick=()=>o.act(b);
+ const at=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left-3,y:e.clientY-r.top-3}};
+ s.addEventListener('touchstart',e=>e.cancelable&&p&&e.preventDefault(),{passive:false});
+ s.onpointerdown=e=>{if(e.button)return;const a=at(e);if(o.down&&o.down(a)===false)return;p={...a,x0:a.x,y0:a.y,vx:0,vy:0,t:e.timeStamp};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!p)return;const a=at(e),dt=Math.max(1,e.timeStamp-p.t)/1000;p.vx=lerp(p.vx,(a.x-p.x)/dt,.5);p.vy=lerp(p.vy,(a.y-p.y)/dt,.5);p.x=a.x;p.y=a.y;p.t=e.timeStamp;o.move(a,p)};
+ s.onpointerup=s.onpointercancel=e=>{if(!p)return;if(e.timeStamp-p.t>90)p.vx=p.vy=0;const q=p;p=null;o.up(q,Math.hypot(q.x-q.x0,q.y-q.y0)<7)};
+ let on=false,l=0;const f=t=>{if(!on)return;const dt=Math.min(.033,(t-(l||t-16))/1000);l=t;o.step(dt,t/1000);if(calm&&!p&&name!=='Frost')for(let i=0;i<60;i++)o.step(.016,t/1000+i*.016);requestAnimationFrame(f)};new IntersectionObserver(([e])=>{const w=on;on=e.isIntersecting;if(on&&!w){l=0;requestAnimationFrame(f)}}).observe(s);o.step(.001,0)}
+const svg=x=>`<svg class="o" aria-hidden="true">${x}</svg>`;
+/* spring value */
+const sp=(x,k=300,c=20)=>({x,to:x,v:0,k,c,step(dt){for(let i=0;i<3;i++){const h=dt/3;this.v+=(-this.k*(this.x-this.to)-this.c*D*this.v)*h;this.x+=this.v*h}return this.x}});
+
+tile('Pull off','Mark as read','The unread dot sticks to its message. Pull until the glue tears, and it is read. Let go before that and it jumps back.','Read all',(s,W)=>{
+ const M=[['Mira','Are you bringing the lamp?'],['Sunday dinner','Tom: I can do seven'],['Jonas','Found the recipe!'],['Noor','Record evening on Friday']];s.innerHTML=M.map(([a,b],i)=>`<div class="l" style="top:${i*86}px;height:87px;padding-top:21px"><b>${a}</b><br>${b}</div>`).join('')+svg('<g></g>');const g=s.querySelector('g'),rows=[...s.querySelectorAll('.l')];let O,h=null,pop=[];
+ const reset=()=>O=M.map((_,i)=>({i,y0:i*86+43,x:sp(0,420,15),y:sp(0,420,15),st:1,torn:false}));reset();const X=()=>W()-38,burst=(x,y)=>{for(let i=0;i<7;i++){const a=i/7*6.28+rnd(-.2,.2),v=rnd(90,190);pop.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(2.5,5),t:0})}buzz()};
+ return{act(b){if(O.every(o=>!o.st)){reset();b.textContent='Read all';return}O.forEach((o,i)=>o.st&&setTimeout(()=>{o.st=0;burst(X(),o.y0)},i*110));b.textContent='New messages'},
+ down(a){h=O.find(o=>o.st&&Math.hypot(a.x-X(),a.y-o.y0)<34)||null;if(!h)return false;h.g=a},move(a){h.g=a;if(!h.torn&&Math.hypot(a.x-X(),a.y-h.y0)>104){h.torn=true;buzz()}},up(){if(h.torn){burst(X()+h.x.x,h.y0+h.y.x);h.st=0}h.g=null;h=null},
+ step(dt){let d='';O.forEach(o=>{rows[o.i].firstChild.style.fontWeight=o.st?650:400;if(!o.st)return;if(o.g){o.x.to=o.g.x-X();o.y.to=o.g.y-o.y0;o.x.k=o.y.k=1400;o.x.c=o.y.c=62}else{o.x.to=o.y.to=0;o.x.k=o.y.k=420;o.x.c=o.y.c=15}const x=X()+o.x.step(dt),y=o.y0+o.y.step(dt),q=Math.hypot(x-X(),y-o.y0),r1=o.torn?0:Math.max(3.5,12-q*.085),r2=12;d+=`<circle cx="${x}" cy="${y}" r="${r2}"/>`;if(r1&&q>2){const a=Math.atan2(y-o.y0,x-X()),n=-Math.sin(a),m=Math.cos(a),mx=(X()+x)/2,my=(o.y0+y)/2,w=Math.max(1.2,(r1+r2)/2-q*.075);d+=`<circle cx="${X()}" cy="${o.y0}" r="${r1}"/><path d="M${X()+n*r1} ${o.y0+m*r1}Q${mx+n*w} ${my+m*w} ${x+n*r2} ${y+m*r2}L${x-n*r2} ${y-m*r2}Q${mx-n*w} ${my-m*w} ${X()-n*r1} ${o.y0-m*r1}Z"/>`}});
+  pop=pop.filter(p=>(p.t+=dt)<.5);pop.forEach(p=>{p.vx*=1-4*dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;d+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r*(1-p.t*2)}"/>`});g.innerHTML=d}}});}</script>
+</body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Frost</title><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/brand.js"></script><style>:root{--k:var(--night);--d:var(--dark);--m:var(--middle);--i:var(--ink);--p:var(--pale);--r:var(--line)}*{box-sizing:border-box}.s{max-width:380px;position:relative;height:350px;border:3px solid var(--k);border-radius:34px;background:var(--p);overflow:hidden;margin-bottom:16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.s:active{cursor:grabbing}.s svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.l{position:absolute;left:0;right:0;padding:13px 20px;border-bottom:2px solid var(--k);background:var(--p);font-size:15px;line-height:1.35;overflow:hidden}.l b{font-weight:650}
+.nt{position:absolute;inset:0;background:var(--k);color:var(--i)}.big{position:absolute;left:24px;bottom:20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.cd{position:absolute;left:50%;top:50%;width:226px;height:216px;margin:-116px 0 0 -113px;border:3px solid var(--k);border-radius:18px;background:var(--p);padding:18px;font-size:17px;line-height:1.35}.cd b{display:block;font-weight:650}
+.wh{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;font-weight:500;letter-spacing:-.02em;height:50px;margin-top:-25px;line-height:50px;font-variant-numeric:tabular-nums}
+</style></head><body class=pv>
+<div class="s"></div><button class="aw-button second" type="button"></button>
+<script>{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=1,buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+function tile(name,use,text,label,init){const s=document.querySelector('.s'),b=document.querySelector('button.aw-button');b.textContent=label;let p=null;const o=init(s,()=>s.clientWidth,344);b.onclick=()=>o.act(b);
+ const at=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left-3,y:e.clientY-r.top-3}};
+ s.addEventListener('touchstart',e=>e.cancelable&&p&&e.preventDefault(),{passive:false});
+ s.onpointerdown=e=>{if(e.button)return;const a=at(e);if(o.down&&o.down(a)===false)return;p={...a,x0:a.x,y0:a.y,vx:0,vy:0,t:e.timeStamp};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!p)return;const a=at(e),dt=Math.max(1,e.timeStamp-p.t)/1000;p.vx=lerp(p.vx,(a.x-p.x)/dt,.5);p.vy=lerp(p.vy,(a.y-p.y)/dt,.5);p.x=a.x;p.y=a.y;p.t=e.timeStamp;o.move(a,p)};
+ s.onpointerup=s.onpointercancel=e=>{if(!p)return;if(e.timeStamp-p.t>90)p.vx=p.vy=0;const q=p;p=null;o.up(q,Math.hypot(q.x-q.x0,q.y-q.y0)<7)};
+ let on=false,l=0;const f=t=>{if(!on)return;const dt=Math.min(.033,(t-(l||t-16))/1000);l=t;o.step(dt,t/1000);if(calm&&!p&&name!=='Frost')for(let i=0;i<60;i++)o.step(.016,t/1000+i*.016);requestAnimationFrame(f)};new IntersectionObserver(([e])=>{const w=on;on=e.isIntersecting;if(on&&!w){l=0;requestAnimationFrame(f)}}).observe(s);o.step(.001,0)}
+const svg=x=>`<svg class="o" aria-hidden="true">${x}</svg>`;
+/* spring value */
+const sp=(x,k=300,c=20)=>({x,to:x,v:0,k,c,step(dt){for(let i=0;i<3;i++){const h=dt/3;this.v+=(-this.k*(this.x-this.to)-this.c*D*this.v)*h;this.x+=this.v*h}return this.x}});
+
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cv=(s,W,H=344)=>{const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';s.append(c);const x=c.getContext('2d');return()=>{const r=Math.min(2.5,devicePixelRatio||1),w=W();if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(H*r)}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,H);return x}};
+tile('Frost','Look at something hidden','A picture or a private line is covered in dots. Wipe them away with your finger. After a moment they grow back.','Wipe it',(s,W)=>{
+ s.innerHTML='<div style="position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:27px;font-weight:500;letter-spacing:-.02em;line-height:1.2;padding:20px">The spare key<br>is under the<br>blue pot.</div>';const g=cv(s,W),S=12.5;let P=[],w0=0,f=null,auto=0,hi=0;const grid=()=>{w0=W();P=[];for(let y=S/2;y<350;y+=S)for(let x=(Math.round(y/S)%2?0:S/2);x<w0+S;x+=S)P.push({x,y,r:9,dx:0,dy:0,w:0})};
+ return{act(){auto=1.7},down(a){f=a},move(a){f=a},up(){f=null},step(dt,t){if(w0!==W())grid();if(auto>0){auto-=dt;const u=1-auto/1.7;f={x:W()/2+Math.sin(u*15)*W()*.32,y:92+u*170,a:1};if(auto<=0)f=null}const x=g();x.fillStyle=css('--k');x.beginPath();P.forEach(p=>{if(f){const a=p.x-f.x,b=p.y-f.y,d=Math.hypot(a,b);if(d<48){p.w=2.6;const k=(1-d/48)*15;p.dx+=((a/(d||1))*k-p.dx)*Math.min(1,dt*18);p.dy+=((b/(d||1))*k-p.dy)*Math.min(1,dt*18);p.r+=(-1-p.r)*Math.min(1,dt*(20-d*.28))}}p.w-=dt;if(p.w<0)p.r+=(9-p.r)*Math.min(1,dt*(.5+p.r*.35));p.dx*=1-3*dt;p.dy*=1-3*dt;if(p.r>.3){const R=p.r*(p.r>8.6?1:1);x.moveTo(p.x+p.dx+R,p.y+p.dy);x.arc(p.x+p.dx,p.y+p.dy,R,0,6.3)}});x.fill();const q=P.every(p=>p.r>8.4);hi+=((q?1:0)-hi)*Math.min(1,dt*5);if(hi>.03){x.globalAlpha=hi;x.fillStyle=css('--p');x.font='500 32px Archivo';x.fillText('Wipe here',24,324);x.globalAlpha=1}}}});}</script>
+</body></html>

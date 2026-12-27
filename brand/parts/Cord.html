@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Cord</title><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/brand.js"></script><style>:root{--k:var(--night);--d:var(--dark);--m:var(--middle);--i:var(--ink);--p:var(--pale);--r:var(--line)}*{box-sizing:border-box}.s{max-width:380px;position:relative;height:350px;border:3px solid var(--k);border-radius:34px;background:var(--p);overflow:hidden;margin-bottom:16px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.s:active{cursor:grabbing}.s svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.l{position:absolute;left:0;right:0;padding:13px 20px;border-bottom:2px solid var(--k);background:var(--p);font-size:15px;line-height:1.35;overflow:hidden}.l b{font-weight:650}
+.nt{position:absolute;inset:0;background:var(--k);color:var(--i)}.big{position:absolute;left:24px;bottom:20px;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.cd{position:absolute;left:50%;top:50%;width:226px;height:216px;margin:-116px 0 0 -113px;border:3px solid var(--k);border-radius:18px;background:var(--p);padding:18px;font-size:17px;line-height:1.35}.cd b{display:block;font-weight:650}
+.wh{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;font-weight:500;letter-spacing:-.02em;height:50px;margin-top:-25px;line-height:50px;font-variant-numeric:tabular-nums}
+</style></head><body class=pv>
+<div class="s"></div><button class="aw-button second" type="button"></button>
+<script>{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,D=1,buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+function tile(name,use,text,label,init){const s=document.querySelector('.s'),b=document.querySelector('button.aw-button');b.textContent=label;let p=null;const o=init(s,()=>s.clientWidth,344);b.onclick=()=>o.act(b);
+ const at=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left-3,y:e.clientY-r.top-3}};
+ s.addEventListener('touchstart',e=>e.cancelable&&p&&e.preventDefault(),{passive:false});
+ s.onpointerdown=e=>{if(e.button)return;const a=at(e);if(o.down&&o.down(a)===false)return;p={...a,x0:a.x,y0:a.y,vx:0,vy:0,t:e.timeStamp};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!p)return;const a=at(e),dt=Math.max(1,e.timeStamp-p.t)/1000;p.vx=lerp(p.vx,(a.x-p.x)/dt,.5);p.vy=lerp(p.vy,(a.y-p.y)/dt,.5);p.x=a.x;p.y=a.y;p.t=e.timeStamp;o.move(a,p)};
+ s.onpointerup=s.onpointercancel=e=>{if(!p)return;if(e.timeStamp-p.t>90)p.vx=p.vy=0;const q=p;p=null;o.up(q,Math.hypot(q.x-q.x0,q.y-q.y0)<7)};
+ let on=false,l=0;const f=t=>{if(!on)return;const dt=Math.min(.033,(t-(l||t-16))/1000);l=t;o.step(dt,t/1000);if(calm&&!p&&name!=='Frost')for(let i=0;i<60;i++)o.step(.016,t/1000+i*.016);requestAnimationFrame(f)};new IntersectionObserver(([e])=>{const w=on;on=e.isIntersecting;if(on&&!w){l=0;requestAnimationFrame(f)}}).observe(s);o.step(.001,0)}
+const svg=x=>`<svg class="o" aria-hidden="true">${x}</svg>`;
+/* spring value */
+const sp=(x,k=300,c=20)=>({x,to:x,v:0,k,c,step(dt){for(let i=0;i<3;i++){const h=dt/3;this.v+=(-this.k*(this.x-this.to)-this.c*D*this.v)*h;this.x+=this.v*h}return this.x}});
+
+tile('Cord','Day and night','A lamp cord hangs in the corner of the screen. Pull it and the light goes, starting from the dot.','Pull the cord',(s,W)=>{
+ s.innerHTML=`<div class="big">Good day</div><div class="nt"><div class="big">Good night</div></div>${svg('<path fill="none" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle r="14"/>')}`;const nt=s.querySelector('.nt'),pa=s.querySelector('path'),c=s.querySelector('circle'),N=13,L=13;let P=[],hold=null,night=false,armed=true,R=sp(0,90,17),ox=0,oy=0,auto=0;
+ const init=()=>{P=[...Array(N)].map((_,i)=>({x:W()*.7,y:i*L,px:W()*.7+(i?-i*.25:0),py:i*L}))};init();const flip=()=>{night=!night;buzz();const e=P[N-1];ox=e.x;oy=e.y;R.x=night?0:1;R.v=0;R.to=night?1:0};
+ return{act(){auto=.17},down(a){const e=P[N-1];if(Math.hypot(a.x-e.x,a.y-e.y)>60)return false;hold=a},move(a){hold=a},up(){hold=null},
+ step(dt){const h=dt||.016;P.forEach((p,i)=>{if(!i){p.x=p.px=W()*.7;p.y=p.py=-4;return}const vx=(p.x-p.px)*(1-.012*D),vy=(p.y-p.py)*(1-.012*D);p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1500*h*h});const e=P[N-1],full=(N-1)*L;if(auto>0){auto-=h;e.y=lerp(e.y,full+74,.35)}
+  if(hold){const dx=hold.x-P[0].x,dy=hold.y-P[0].y,d=Math.hypot(dx,dy)||1,m=d<full?d:full+85*(1-Math.exp(-(d-full)/120));e.x=P[0].x+dx/d*m;e.y=P[0].y+dy/d*m}
+  for(let k=0;k<14;k++)for(let i=1;i<N;i++){const a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,pull=hold||auto>0,f=(d-L)/d*(pull?.32:.5);if(i>1){a.x+=dx*f;a.y+=dy*f}if(!(pull&&i===N-1)){const g=i>1?1:2;b.x-=dx*f*g;b.y-=dy*f*g}}
+  const st=Math.hypot(e.x-P[0].x,e.y-P[0].y)-full;if(armed&&st>40){armed=false;flip()}if(st<14)armed=true;
+  R.step(h);const M=Math.hypot(W(),350);nt.style.clipPath=`circle(${Math.max(0,R.x)*M}px at ${ox}px ${oy}px)`;let d=`M${P[0].x} ${P[0].y}`;for(let i=1;i<N-1;i++)d+=`Q${P[i].x} ${P[i].y} ${(P[i].x+P[i+1].x)/2} ${(P[i].y+P[i+1].y)/2}`;pa.setAttribute('d',d+`L${e.x} ${e.y}`);c.setAttribute('cx',e.x);c.setAttribute('cy',e.y);const col=night?'var(--i)':'var(--k)';pa.style.stroke=col;c.style.fill=col}}});}</script>
+</body></html>
