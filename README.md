@@ -1,6 +1,6 @@
 # The website of Anywhence
 
-Two pages, plain HTML, no build. GitHub Pages serves `main` as it is.
+Two pages, plain HTML, no build. Every push to `main` goes live (`.github/workflows/pages.yml`).
 
 | | |
 | --- | --- |
