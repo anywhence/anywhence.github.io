@@ -14,6 +14,14 @@
   ink('Black'); if (!document.body.classList.contains('book')) night(matchMedia('(prefers-color-scheme: dark)').matches);
   if (!$('toy')) return;
 
+  /* What stays the same: the word flips through the apps, five at most */
+  {
+    const w = $('same'), words = ['people.', 'notes.', 'calendar.', 'wallet.']; let i = 0;
+    const turn = (a, b, easing) => w.animate([{ transform: `perspective(5em) rotateX(${a}deg)` }, { transform: `perspective(5em) rotateX(${b}deg)` }], { duration: 220, easing, fill: 'forwards' }).finished;
+    const flip = async () => { if (!calm.matches || i) { i = calm.matches ? 0 : (i + 1) % words.length; await turn(0, 90, 'ease-in'); w.textContent = words[i]; await turn(-90, 0, 'ease-out'); } setTimeout(flip, 2200); };
+    setTimeout(flip, 2200);
+  }
+
   /* The dot in the logo: hits a corner, and the corner turns round or straight */
   {
     const svg = $('toy'), dot = $('dot'), hit = $('hit'), body = $('body'), g = body.parentNode, HOME = [1, 0, 0, 1];

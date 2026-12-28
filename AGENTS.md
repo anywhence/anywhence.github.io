@@ -12,7 +12,7 @@
 - The brand guidelines live here, on one page (`brand/`). They are the source for every frontend of Anywhence.
 - Nothing of the look before December 2026 comes back: no serif type, no tents, no landscapes of lines, no mascot.
 - The website is black and white. Other colours only when the reader chooses one in the footer.
-- **Promise only what works.** Social cannot hand over everything in one file yet, so it says "New phone. Same people." and not "Keep everything." Wallet, Notes and Calendar are not advertised before they are open.
+- **Promise only what works.** Social cannot hand over everything in one file yet, so it says "New phone. Same people." and not "Keep everything." The one exception: in the headline "people" flips to the other apps (notes, calendar, wallet), never more than five words in all. Elsewhere Wallet, Notes and Calendar are not advertised before they are open.
 - This website has no tracking, no cookies, and loads nothing from elsewhere. Social counts visits (Cloudflare Web Analytics, no cookies, no names), so never write that nothing is counted there.
 
 ## Test
